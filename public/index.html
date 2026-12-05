@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>크레이지 집현동 · CRAZY JIPHYEON</title>
+  <meta name="description" content="직장 동료와 함께하는 실시간 물풍선 대전">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='24' fill='%2342B4F2'/%3E%3Ccircle cx='24' cy='28' r='7' fill='white' opacity='.8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage-wrap">
+  <div id="stage">
+
+    <!-- 최초 접속 화면 -->
+    <section id="screen-entry" class="screen">
+      <div class="entry-bg"></div>
+      <div class="logo-wrap" id="logo-big"></div>
+      <div class="entry-sub" data-msg="subtitle"></div>
+      <div class="entry-chars" id="entry-chars"></div>
+      <form class="entry-form" id="entry-form" autocomplete="off">
+        <input id="nick-input" maxlength="10" spellcheck="false" autocomplete="off">
+        <button type="submit" class="btn btn-primary btn-big" data-msg="enter"></button>
+      </form>
+      <div class="entry-error" id="entry-error"></div>
+      <div class="entry-help card">
+        <div class="help-title" data-msg="controlsTitle"></div>
+        <div class="help-grid" id="help-grid"></div>
+      </div>
+      <div class="entry-audio">
+        <button class="chip" id="entry-bgm"></button>
+        <button class="chip" id="entry-sfx"></button>
+      </div>
+    </section>
+
+    <!-- 대기실 -->
+    <section id="screen-lobby" class="screen hidden">
+      <header class="lobby-header">
+        <div class="logo-small" id="logo-small"></div>
+        <div class="pill" id="lobby-count"></div>
+        <div class="lobby-header-btns">
+          <button class="btn btn-soft" data-action="settings" data-msg="settings"></button>
+          <button class="btn btn-soft" data-action="leave" data-msg="leave"></button>
+        </div>
+      </header>
+      <div class="lobby-left">
+        <div class="slots" id="slots"></div>
+        <div class="chat card" id="lobby-chat">
+          <div class="chat-log" id="lobby-chat-log"></div>
+          <button class="new-msg hidden" id="lobby-new-msg" data-msg="newMessage"></button>
+          <form class="chat-form" data-chat><input maxlength="100" placeholder="" data-chat-input><button class="btn btn-soft btn-sm" data-msg="send"></button></form>
+        </div>
+      </div>
+      <div class="lobby-right">
+        <div class="panel card">
+          <div class="panel-title">캐릭터 선택</div>
+          <div class="char-pick" id="char-pick"></div>
+        </div>
+        <div class="panel card">
+          <div class="panel-title"><span data-msg="mapSelect"></span><small data-msg="mapSelectHint"></small></div>
+          <div class="map-pick" id="map-pick"></div>
+        </div>
+        <div class="panel card">
+          <div class="panel-title" data-msg="gameMode"></div>
+          <div class="mode-pick" id="mode-pick"></div>
+          <div class="team-pick hidden" id="team-pick"></div>
+          <div class="bot-pick hidden" id="bot-pick"></div>
+        </div>
+        <div class="lobby-cta">
+          <button class="btn btn-primary btn-huge" id="main-btn"></button>
+          <div class="my-status hidden" id="my-status"></div>
+        </div>
+        <div class="lobby-hint" id="lobby-hint"></div>
+      </div>
+    </section>
+
+    <!-- 게임 화면 -->
+    <section id="screen-game" class="screen hidden">
+      <div id="phaser-root"></div>
+      <div class="hud-top" id="hud-top">
+        <div class="hud-chip" id="hud-map"></div>
+        <div class="hud-chip" id="hud-mode"></div>
+        <div class="hud-chip hud-time" id="hud-time">3:00</div>
+        <div class="hud-chip" id="hud-alive"></div>
+        <button class="hud-chip hud-btn hud-abort hidden" id="abort-btn" data-action="abort"></button>
+        <button class="hud-chip hud-btn" data-action="settings">⚙</button>
+      </div>
+      <div class="hud-left">
+        <div class="card hud-players" id="hud-players"></div>
+        <div class="card hud-keys" id="hud-keys"></div>
+      </div>
+      <div class="hud-right">
+        <div class="card hud-notice" id="hud-gimmick"></div>
+        <div class="card hud-chat">
+          <div class="chat-log" id="game-chat-log"></div>
+          <button class="new-msg hidden" id="game-new-msg" data-msg="newMessage"></button>
+          <form class="chat-form" data-chat><input maxlength="100" data-chat-input><button class="btn btn-soft btn-sm" data-msg="send"></button></form>
+        </div>
+      </div>
+      <div class="hud-bottom">
+        <div class="card hud-stats" id="hud-stats"></div>
+        <div class="card hud-held" id="hud-held"></div>
+      </div>
+      <div class="spectate-badge hidden" id="spectate-badge" data-msg="spectating"></div>
+      <div class="announce" id="announce"></div>
+      <div class="announce-top" id="announce-top"></div>
+      <div class="result hidden" id="result"></div>
+      <div class="reveal hidden" id="reveal"></div>
+    </section>
+
+    <!-- 설정 -->
+    <div class="modal hidden" id="settings">
+      <div class="modal-box card">
+        <div class="modal-title" data-msg="settings"></div>
+        <div class="set-row"><span data-msg="bgm"></span><input type="range" min="0" max="100" id="set-bgm"><label class="mute"><input type="checkbox" id="set-bgm-mute"><span data-msg="mute"></span></label></div>
+        <div class="set-row"><span data-msg="sfx"></span><input type="range" min="0" max="100" id="set-sfx"><label class="mute"><input type="checkbox" id="set-sfx-mute"><span data-msg="mute"></span></label></div>
+        <div class="set-row"><span data-msg="graphics"></span>
+          <div class="seg"><button data-gfx="normal" data-msg="gfxNormal"></button><button data-gfx="low" data-msg="gfxLow"></button></div>
+        </div>
+        <div class="modal-btns">
+          <button class="btn btn-soft" data-action="leave" data-msg="leave"></button>
+          <button class="btn btn-primary" data-action="close-settings" data-msg="close"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1인 경기 종료 확인 -->
+    <div class="modal hidden" id="confirm-abort">
+      <div class="modal-box card small">
+        <div class="modal-title" data-msg="abortConfirm"></div>
+        <div class="modal-btns">
+          <button class="btn btn-soft" data-action="abort-no" data-msg="cancel"></button>
+          <button class="btn btn-danger" data-action="abort-yes" data-msg="abort"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 연결 상태 -->
+    <div class="connect hidden" id="connect">
+      <div class="connect-box card">
+        <div class="spinner"></div>
+        <div id="connect-text"></div>
+        <button class="btn btn-primary hidden" id="connect-retry" data-msg="retry"></button>
+      </div>
+    </div>
+    <div class="toasts" id="toasts"></div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.min.js"></script>
+<script src="/vendor/phaser.min.js"></script>
+<script src="/shared/config.js"></script>
+<script src="/shared/constants.js"></script>
+<script src="/shared/messages.js"></script>
+<script src="/shared/maps.js"></script>
+<script src="/shared/movement.js"></script>
+<script src="js/art.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

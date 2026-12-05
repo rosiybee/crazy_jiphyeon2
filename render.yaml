@@ -1,0 +1,15 @@
+# Render Blueprint - 크레이지 집현동
+services:
+  - type: web
+    name: crazy-jiphyeon
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    numInstances: 1          # 서버 메모리에 경기 상태를 저장하므로 반드시 단일 인스턴스
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

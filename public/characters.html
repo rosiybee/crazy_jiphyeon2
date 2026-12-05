@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>크레이지 집현동 · 캐릭터 미리보기</title>
+<style>
+  body { margin: 0; padding: 24px; background: linear-gradient(160deg, #F4EEFF, #FFF8EA); font-family: 'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; color: #392066; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  p { margin: 0 0 18px; color: #8C7BB0; font-size: 14px; }
+  table { border-collapse: separate; border-spacing: 8px 6px; }
+  th { font-size: 13px; color: #8C7BB0; font-weight: 800; }
+  td { background: rgba(255,255,255,.85); border-radius: 16px; text-align: center; padding: 4px 6px; box-shadow: 0 3px 0 rgba(89,53,143,.08); }
+  td.info { text-align: left; padding: 8px 12px; min-width: 150px; font-size: 13px; line-height: 1.5; }
+  td.info b { font-size: 16px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+  canvas { width: 87px; height: 93px; display: block; }
+  canvas.big { width: 116px; height: 124px; }
+</style>
+</head>
+<body>
+<h1>캐릭터 미리보기</h1>
+<p>게임·대기실·캐릭터 선택창에서 쓰는 것과 같은 그리기 코드(public/js/art.js)로 생성합니다. 발밑 기준점과 크기는 모든 방향에서 동일합니다.</p>
+<table id="t"></table>
+<script src="/shared/constants.js"></script>
+<script src="/shared/maps.js"></script>
+<script src="js/art.js"></script>
+<script>
+  var DESC = {
+    M01: ['앞머리가 살짝 올라간 머리', '둥글고 또렷한 눈 · 일자 눈썹 · 친근한 미소'],
+    M02: ['짧고 단정한 머리', '가로로 긴 눈 · 살짝 올라간 눈매 · 장난스러운 미소'],
+    M03: ['가르마 + 내려오는 앞머리', '크고 동그란 눈 · 둥근 눈썹 · 해맑은 웃음'],
+    F01: ['앞머리 없는 가르마 중단발', '부드러운 타원 눈 · 완만한 눈썹 · 차분한 미소'],
+    F02: ['앞머리 + 뒤로 묶은 포니테일', '살짝 올라간 눈매 · 발랄한 웃음'],
+    F03: ['앞머리 + 둥근 단발', '살짝 처진 눈매 · 포근한 미소']
+  };
+  var cols = [['정면', 'down', 'idle', 'normal', 1], ['측면', 'side', 'idle', 'normal', 1], ['후면', 'up', 'idle', 'normal', 1],
+    ['걷기', 'down', 'w1', 'normal'], ['깜빡임', 'down', 'idle', 'blink'], ['피격', 'down', 'idle', 'surprised'], ['감금', 'down', 'idle', 'puff'],
+    ['구출·승리', 'down', 'idle', 'happy'], ['탈락', 'down', 'idle', 'sad'], ['측면 감금', 'side', 'idle', 'puff']];
+  var t = document.getElementById('t');
+  var hr = document.createElement('tr'); hr.appendChild(document.createElement('th'));
+  cols.forEach(function (c) { var th = document.createElement('th'); th.textContent = c[0]; hr.appendChild(th); });
+  t.appendChild(hr);
+  CJ_CONST.CHARACTERS.forEach(function (ch) {
+    var tr = document.createElement('tr');
+    var info = document.createElement('td'); info.className = 'info';
+    info.innerHTML = '<b>' + ch.id + '</b><br><span class="sw" style="background:' + ch.color + '"></span>' + ch.name + '<br>' + DESC[ch.id][0] + '<br>' + DESC[ch.id][1];
+    tr.appendChild(info);
+    cols.forEach(function (c) {
+      var td = document.createElement('td');
+      var cv = CJ_ART.characterCanvas(ch, c[1], c[2], c[3], 3);
+      if (c[4]) cv.className = 'big';
+      td.appendChild(cv); tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+</script>
+</body>
+</html>
